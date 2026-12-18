@@ -30,11 +30,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
-            CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY=- \
-            "CODE_SIGN_IDENTITY[sdk=macosx*]=-" \
-            DEVELOPMENT_TEAM="" \
-            "DEVELOPMENT_TEAM[sdk=macosx*]"="" \
             CODE_SIGNING_REQUIRED=NO
 
       - name: Verify and package app
