@@ -1,0 +1,61 @@
+name: Build Chinese macOS App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Build release app
+        run: |
+          xcodebuild build \
+            -project FineTune.xcodeproj \
+            -scheme FineTune \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            "CODE_SIGN_IDENTITY[sdk=macosx*]=-" \
+            DEVELOPMENT_TEAM="" \
+            "DEVELOPMENT_TEAM[sdk=macosx*]"="" \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Verify and package app
+        run: |
+          APP="build/DerivedData/Build/Products/Release/FineTune.app"
+
+          test -d "$APP"
+          test -f "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
+          test -f "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
+          plutil -lint "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
+          plutil -lint "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
+          if ! codesign --verify --deep --strict "$APP"; then
+            codesign --force --deep --sign - \
+              --entitlements FineTune/FineTune.entitlements "$APP"
+          fi
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+          ditto -c -k --keepParent "$APP" build/FineTune-zh-Hans-macOS.zip
+          ls -lh build/FineTune-zh-Hans-macOS.zip
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: FineTune-zh-Hans-macOS
+          path: build/FineTune-zh-Hans-macOS.zip
+          retention-days: 14
