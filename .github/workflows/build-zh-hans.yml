@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 20
 
     steps:
@@ -26,8 +26,10 @@ jobs:
             -project FineTune.xcodeproj \
             -scheme FineTune \
             -configuration Release \
-            -destination 'platform=macOS' \
+            -destination 'generic/platform=macOS' \
             -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY=- \
             "CODE_SIGN_IDENTITY[sdk=macosx*]=-" \
@@ -40,6 +42,7 @@ jobs:
           APP="build/DerivedData/Build/Products/Release/FineTune.app"
 
           test -d "$APP"
+          lipo -archs "$APP/Contents/MacOS/FineTune" | grep -qw arm64
           test -f "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
           test -f "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
           plutil -lint "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
