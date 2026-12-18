@@ -17,8 +17,8 @@ enum EQPickerSection: Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .myPresets: return "My Presets"
-        case .builtIn(let cat): return cat.rawValue
+        case .myPresets: return String(localized: "My Presets")
+        case .builtIn(let cat): return cat.displayName
         }
     }
 }
@@ -27,12 +27,14 @@ enum EQPickerSection: Identifiable, Hashable {
 struct EQPickerItem: Identifiable, Hashable {
     let id: String
     let name: String
+    let displayName: String
     let builtInPreset: EQPreset?
     let userPresetID: UUID?
 
     init(builtIn preset: EQPreset) {
         self.id = "builtin-\(preset.id)"
         self.name = preset.name
+        self.displayName = preset.displayName
         self.builtInPreset = preset
         self.userPresetID = nil
     }
@@ -40,6 +42,7 @@ struct EQPickerItem: Identifiable, Hashable {
     init(user preset: UserEQPreset) {
         self.id = "user-\(preset.id.uuidString)"
         self.name = preset.name
+        self.displayName = preset.name
         self.builtInPreset = nil
         self.userPresetID = preset.id
     }
@@ -98,7 +101,7 @@ struct EQPresetPicker: View {
             popoverWidth: 170,
             onSelect: handleSelect
         ) { selected in
-            Text(selected?.name ?? "Custom")
+            Text(selected?.displayName ?? String(localized: "Custom"))
         } itemContent: { item, isSelected in
             if item.isUserPreset {
                 UserPresetItemView(
@@ -121,7 +124,7 @@ private struct BuiltInPresetItemView: View {
 
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
-            Text(item.name)
+            Text(item.displayName)
                 .lineLimit(1)
             Spacer(minLength: DesignTokens.Spacing.xs)
             if isSelected {
@@ -144,7 +147,7 @@ private struct UserPresetItemView: View {
 
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
-            Text(item.name)
+            Text(item.displayName)
                 .lineLimit(1)
             Spacer(minLength: DesignTokens.Spacing.xs)
             if isSelected {
@@ -162,7 +165,12 @@ private struct UserPresetItemView: View {
                         .foregroundStyle(isHovered ? DesignTokens.Colors.interactiveHover : .clear)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Delete preset \(item.name)")
+                .accessibilityLabel(
+                    String(
+                        format: NSLocalizedString("Delete preset %@", comment: ""),
+                        item.displayName
+                    )
+                )
                 .help("Delete preset")
             }
         }

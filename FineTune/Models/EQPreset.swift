@@ -39,6 +39,16 @@ enum EQPreset: String, CaseIterable, Identifiable {
         case media = "Media"
 
         var id: String { rawValue }
+
+        var displayName: String {
+            switch self {
+            case .utility: return String(localized: "Utility")
+            case .speech: return String(localized: "Speech")
+            case .listening: return String(localized: "Listening")
+            case .music: return String(localized: "Music")
+            case .media: return String(localized: "Media")
+            }
+        }
     }
 
     var category: Category {
@@ -82,6 +92,31 @@ enum EQPreset: String, CaseIterable, Identifiable {
         case .deep: return "Deep"
         case .acoustic: return "Acoustic"
         case .movie: return "Movie"
+        }
+    }
+
+    var displayName: String {
+        switch self {
+        case .flat: return String(localized: "Flat")
+        case .bassBoost: return String(localized: "Bass Boost")
+        case .bassCut: return String(localized: "Bass Cut")
+        case .trebleBoost: return String(localized: "Treble Boost")
+        case .vocalClarity: return String(localized: "Vocal Clarity")
+        case .podcast: return String(localized: "Podcast")
+        case .spokenWord: return String(localized: "Spoken Word")
+        case .loudness: return String(localized: "Loudness")
+        case .lateNight: return String(localized: "Late Night")
+        case .smallSpeakers: return String(localized: "Small Speakers")
+        case .rock: return String(localized: "Rock")
+        case .pop: return String(localized: "Pop")
+        case .electronic: return String(localized: "Electronic")
+        case .jazz: return String(localized: "Jazz")
+        case .classical: return String(localized: "Classical")
+        case .hipHop: return String(localized: "Hip-Hop")
+        case .rnb: return String(localized: "R&B")
+        case .deep: return String(localized: "Deep")
+        case .acoustic: return String(localized: "Acoustic")
+        case .movie: return String(localized: "Movie")
         }
     }
 

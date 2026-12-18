@@ -28,9 +28,9 @@ struct DeviceIconPicker: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                     if trimmedQuery.isEmpty {
-                        gridSection(title: "Suggested", symbols: suggestedSymbols, highlighted: highlighted)
+                        gridSection(title: String(localized: "Suggested"), symbols: suggestedSymbols, highlighted: highlighted)
                         ForEach(DeviceIconCatalog.categories) { category in
-                            gridSection(title: category.name, symbols: category.entries.map(\.symbol), highlighted: highlighted)
+                            gridSection(title: category.displayName, symbols: category.entries.map(\.symbol), highlighted: highlighted)
                         }
                     } else {
                         searchResults(highlighted: highlighted)

@@ -48,6 +48,16 @@ nonisolated extension DeviceInspectorInfo {
         return "\(asbd.mBitsPerChannel)-bit PCM"
     }
 
+    static func formatPhysicalFormatDisplay(_ asbd: AudioStreamBasicDescription?) -> String? {
+        guard let asbd else { return nil }
+        guard asbd.mFormatID == kAudioFormatLinearPCM else { return nil }
+        guard asbd.mBitsPerChannel > 0 else { return nil }
+        return String(
+            format: NSLocalizedString("%d-bit PCM", comment: ""),
+            Int(asbd.mBitsPerChannel)
+        )
+    }
+
     /// Human-readable hog-mode owner string for the inline row.
     /// Returns nil when the device is not held exclusively by another process.
     static func formatHogModeOwner(_ owner: pid_t, processName: String?) -> String? {
@@ -56,6 +66,21 @@ nonisolated extension DeviceInspectorInfo {
             return "In exclusive use by \(processName) (PID \(owner))"
         }
         return "In exclusive use by PID \(owner)"
+    }
+
+    static func formatHogModeOwnerDisplay(_ owner: pid_t, processName: String?) -> String? {
+        guard owner > 0, owner != getpid() else { return nil }
+        if let processName, !processName.isEmpty {
+            return String(
+                format: NSLocalizedString("In exclusive use by %@ (PID %d)", comment: ""),
+                processName,
+                owner
+            )
+        }
+        return String(
+            format: NSLocalizedString("In exclusive use by PID %d", comment: ""),
+            owner
+        )
     }
 }
 

@@ -51,7 +51,7 @@ struct DeviceDetailSheet: View {
                 errorBanner(error)
             }
 
-            if let hogLine = DeviceInspectorInfo.formatHogModeOwner(
+            if let hogLine = DeviceInspectorInfo.formatHogModeOwnerDisplay(
                 viewModel.info.hogModeOwner,
                 processName: viewModel.hogModeOwnerName
             ) {
@@ -81,7 +81,12 @@ struct DeviceDetailSheet: View {
     // MARK: - Auto badge
 
     private var autoBadge: some View {
-        Text("Auto: \(Self.tierDisplayName(autoDetectedTier))")
+        Text(
+            String(
+                format: NSLocalizedString("Auto: %@", comment: ""),
+                Self.tierDisplayName(autoDetectedTier)
+            )
+        )
             .font(.system(size: 9, weight: .semibold))
             .foregroundStyle(DesignTokens.Colors.textSecondary)
             .padding(.horizontal, 6)
@@ -90,7 +95,12 @@ struct DeviceDetailSheet: View {
                 Capsule()
                     .fill(DesignTokens.Colors.glassFillStrong)
             )
-            .accessibilityLabel("Auto-detected volume control: \(Self.tierDisplayName(autoDetectedTier))")
+            .accessibilityLabel(
+                String(
+                    format: NSLocalizedString("Auto-detected volume control: %@", comment: ""),
+                    Self.tierDisplayName(autoDetectedTier)
+                )
+            )
     }
 
     // MARK: - Separator
@@ -177,9 +187,9 @@ struct DeviceDetailSheet: View {
 
     static func tierDisplayName(_ tier: VolumeControlTier) -> String {
         switch tier {
-        case .hardware: return "Hardware"
+        case .hardware: return String(localized: "Hardware")
         case .ddc: return "DDC"
-        case .software: return "Software"
+        case .software: return String(localized: "Software")
         }
     }
 

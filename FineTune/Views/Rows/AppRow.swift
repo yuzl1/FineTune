@@ -120,7 +120,7 @@ struct AppRow: View {
                         .opacity(isIconHovered ? 0.7 : 1.0)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Open \(app.name)")
+                .accessibilityLabel(String(format: NSLocalizedString("Open %@", comment: ""), app.name))
                 .onHover { hovering in
                     isIconHovered = hovering
                     if hovering {

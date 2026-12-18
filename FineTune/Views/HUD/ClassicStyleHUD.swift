@@ -51,8 +51,11 @@ struct ClassicStyleHUD: View {
     #endif
 
     private var accessibilityDescription: String {
-        if mute { return "Muted" }
-        return "Volume \(Int((displayValue * 100).rounded())) percent"
+        if mute { return String(localized: "Muted") }
+        return String(
+            format: String(localized: "Volume %lld percent"),
+            Int((displayValue * 100).rounded())
+        )
     }
 
     // MARK: - Body

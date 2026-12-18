@@ -61,7 +61,7 @@ final class DeviceInspectorViewModel {
             refresh()
         } catch {
             Self.logger.debug("Sample rate write refused: \(String(describing: error))")
-            sampleRateError = "Couldn't change sample rate. The device refused."
+            sampleRateError = String(localized: "Couldn't change sample rate. The device refused.")
             scheduleErrorClear()
         }
     }
@@ -92,7 +92,7 @@ final class DeviceInspectorViewModel {
             sampleRate: sampleRate,
             availableSampleRates: available,
             sampleRateSettable: settable,
-            formatLabel: DeviceInspectorInfo.formatPhysicalFormat(asbd),
+            formatLabel: DeviceInspectorInfo.formatPhysicalFormatDisplay(asbd),
             hogModeOwner: hogOwner,
             uid: uid
         )
@@ -194,14 +194,14 @@ extension TransportType {
     /// lowercased `description` which is used in the existing header row.
     var displayLabel: String {
         switch self {
-        case .builtIn:     return "Built-in"
+        case .builtIn:     return String(localized: "Built-in")
         case .usb:         return "USB"
-        case .bluetooth:   return "Bluetooth"
-        case .bluetoothLE: return "Bluetooth LE"
+        case .bluetooth:   return String(localized: "Bluetooth")
+        case .bluetoothLE: return String(localized: "Bluetooth LE")
         case .airPlay:     return "AirPlay"
         case .hdmi:        return "HDMI"
-        case .virtual:     return "Virtual"
-        default:           return "Other"
+        case .virtual:     return String(localized: "Virtual")
+        default:           return String(localized: "Other")
         }
     }
 }

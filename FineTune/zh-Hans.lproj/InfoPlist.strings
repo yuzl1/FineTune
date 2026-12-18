@@ -1,0 +1,3 @@
+"NSAudioCaptureUsageDescription" = "FineTune 需要访问系统音频，以便单独控制各个应用的音量。";
+"NSMicrophoneUsageDescription" = "FineTune 需要访问麦克风权限，以便提供音频输入设备控制。";
+"NSBluetoothAlwaysUsageDescription" = "FineTune 需要访问蓝牙，以便发现、连接和控制蓝牙音频设备。";

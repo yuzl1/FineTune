@@ -56,10 +56,12 @@ struct TahoeStyleHUD: View {
     #endif
 
     private var accessibilityDescription: String {
-        let device = deviceName.isEmpty ? "Unknown device" : deviceName
+        let device = deviceName.isEmpty ? String(localized: "Unknown device") : deviceName
         let percent = Int((displayFloat * 100).rounded())
-        if displayMute { return "\(device), muted, volume at \(percent) percent" }
-        return "\(device), volume \(percent) percent"
+        if displayMute {
+            return String(format: String(localized: "%@, muted, volume at %lld percent"), device, percent)
+        }
+        return String(format: String(localized: "%@, volume %lld percent"), device, percent)
     }
 
     private var sliderBinding: Binding<Double> {

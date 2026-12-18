@@ -95,10 +95,12 @@ struct AutoEQSearchPanel: View {
     private var cardProfileInfo: (name: String, source: String?)? {
         guard let selectedID = selectedProfileID else { return nil }
         if let profile = profileManager.profile(for: selectedID) {
-            let source = profile.source == .imported ? "Imported" : profile.measuredBy
+            let source = profile.source == .imported
+                ? String(localized: "Imported")
+                : profile.measuredBy
             return (profile.name, source)
         } else if let entry = profileManager.catalogEntry(for: selectedID) {
-            return (entry.name, entry.measuredBy)
+            return (entry.name, Self.displaySource(entry.measuredBy))
         }
         return nil
     }
@@ -280,7 +282,10 @@ struct AutoEQSearchPanel: View {
                     .buttonStyle(.plain)
                     .onHover { starHoveredID = $0 ? id : nil }
                     .animation(DesignTokens.Animation.hover, value: isStarHovered)
-                    .accessibilityLabel(isFavorited ? "Remove from favorites" : "Add to favorites")
+                    .accessibilityLabel(isFavorited
+                        ? String(localized: "Remove from favorites")
+                        : String(localized: "Add to favorites")
+                    )
 
                     // Remove button
                     Button {
@@ -306,12 +311,12 @@ struct AutoEQSearchPanel: View {
             // Mini toggle switches
             HStack(spacing: 10) {
                 miniToggle(
-                    label: "Correction",
+                    label: String(localized: "Correction"),
                     isOn: isCorrectionEnabled
                 ) { onCorrectionToggle?(!isCorrectionEnabled) }
 
                 miniToggle(
-                    label: "Preamp",
+                    label: String(localized: "Preamp"),
                     isOn: preampEnabled
                 ) { onPreampToggle?() }
 
@@ -322,7 +327,12 @@ struct AutoEQSearchPanel: View {
         .padding(.vertical, DesignTokens.Spacing.sm)
         .animation(.easeInOut(duration: 0.15), value: isCorrectionEnabled)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(name) correction profile")
+        .accessibilityLabel(
+            String(
+                format: NSLocalizedString("%@ correction profile", comment: ""),
+                name
+            )
+        )
     }
 
     // MARK: - Mini Toggle
@@ -348,7 +358,7 @@ struct AutoEQSearchPanel: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(label)
-        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityValue(isOn ? String(localized: "On") : String(localized: "Off"))
     }
 
     // MARK: - Search Field
@@ -529,13 +539,19 @@ struct AutoEQSearchPanel: View {
         let total = cachedSearchResult.totalCount
         let shown = cachedSearchResult.entries.count
         if total > shown {
-            Text("Showing \(shown) of \(total) results")
+            Text(
+                String(
+                    format: NSLocalizedString("Showing %lld of %lld results", comment: ""),
+                    shown,
+                    total
+                )
+            )
                 .font(.system(size: 9))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, DesignTokens.Spacing.xxs)
         } else if total > 0 {
-            Text("\(total) results")
+            Text(String(format: NSLocalizedString("%lld results", comment: ""), total))
                 .font(.system(size: 9))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -562,7 +578,7 @@ struct AutoEQSearchPanel: View {
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
                     .lineLimit(1)
 
-                Text(entry.measuredBy)
+                Text(Self.displaySource(entry.measuredBy))
                     .font(.system(size: 9))
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
             }
@@ -634,7 +650,10 @@ struct AutoEQSearchPanel: View {
             .buttonStyle(.plain)
             .onHover { starHoveredID = $0 ? id : nil }
             .animation(DesignTokens.Animation.hover, value: isStarHovered)
-            .accessibilityLabel(isFavorited ? "Remove from favorites" : "Add to favorites")
+            .accessibilityLabel(isFavorited
+                ? String(localized: "Remove from favorites")
+                : String(localized: "Add to favorites")
+            )
         }
     }
 
@@ -650,7 +669,10 @@ struct AutoEQSearchPanel: View {
                 onSelect(profile)
                 onDismiss()
             } else {
-                fetchError = "Failed to load \(entry.name)"
+                fetchError = String(
+                    format: NSLocalizedString("Failed to load %@", comment: ""),
+                    entry.name
+                )
                 Task {
                     try? await Task.sleep(for: .seconds(3))
                     if fetchError != nil { fetchError = nil }
@@ -720,5 +742,9 @@ struct AutoEQSearchPanel: View {
         } else {
             return DesignTokens.Colors.interactiveDefault
         }
+    }
+
+    private static func displaySource(_ source: String) -> String {
+        source == "Imported" ? String(localized: "Imported") : source
     }
 }

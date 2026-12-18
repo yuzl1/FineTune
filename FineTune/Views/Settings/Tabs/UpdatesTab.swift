@@ -10,9 +10,13 @@ struct UpdatesTab: View {
         if let date = updateManager.lastUpdateCheckDate {
             let formatter = RelativeDateTimeFormatter()
             formatter.unitsStyle = .abbreviated
-            return "Version \(version) · \(formatter.localizedString(for: date, relativeTo: .now))"
+            return String(
+                format: NSLocalizedString("Version %@ · %@", comment: ""),
+                version,
+                formatter.localizedString(for: date, relativeTo: .now)
+            )
         }
-        return "Version \(version) · Never checked"
+        return String(format: NSLocalizedString("Version %@ · Never checked", comment: ""), version)
     }
 
     private var automaticallyChecksBinding: Binding<Bool> {
@@ -25,10 +29,10 @@ struct UpdatesTab: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                SettingsSection("Software Updates") {
+                SettingsSection(String(localized: "Software Updates")) {
                     SettingsRow(
-                        "Automatic updates",
-                        description: "Check for new versions automatically"
+                        String(localized: "Automatic updates"),
+                        description: String(localized: "Check for new versions automatically")
                     ) {
                         Toggle("", isOn: automaticallyChecksBinding)
                             .toggleStyle(.switch)
@@ -37,7 +41,7 @@ struct UpdatesTab: View {
                     }
                     SettingsRowDivider()
                     SettingsRow(
-                        "Last checked",
+                        String(localized: "Last checked"),
                         description: lastCheckDescription
                     ) {
                         Button("Check Now") {
