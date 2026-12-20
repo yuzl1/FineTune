@@ -6,7 +6,7 @@ Thank you for your interest in contributing to FineTune!
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/ronitsingh10/FineTune.git
+   git clone https://github.com/yuzl1/FineTune.git
    cd FineTune
    ```
 

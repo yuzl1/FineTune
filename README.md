@@ -4,16 +4,14 @@
 
 Control the volume of every app independently, boost quiet ones up to 4x, route audio to different speakers, and shape your sound with EQ and headphone correction. Lives in your menu bar. Free and open-source.
 
-<a href="https://github.com/ronitsingh10/FineTune/releases/latest/download/FineTune.dmg"><img src="assets/download-badge.svg" alt="Download for macOS" height="48"/></a>
+<a href="https://github.com/yuzl1/FineTune/releases/latest"><img src="assets/download-badge.svg" alt="Download for macOS" height="48"/></a>
 
 <br clear="all"/>
 
 <p align="center">
-  <a href="https://github.com/ronitsingh10/FineTune/releases/latest"><img src="https://img.shields.io/github/v/release/ronitsingh10/FineTune?style=for-the-badge&labelColor=1c1c1e&color=0A84FF&logo=github&logoColor=white" alt="Latest Release"></a>
-  <a href="https://github.com/ronitsingh10/FineTune/releases"><img src="https://img.shields.io/github/downloads/ronitsingh10/FineTune/total?style=for-the-badge&labelColor=1c1c1e&color=3a3a3c" alt="Downloads"></a>
+  <a href="https://github.com/yuzl1/FineTune/releases/latest"><img src="https://img.shields.io/github/v/release/yuzl1/FineTune?style=for-the-badge&labelColor=1c1c1e&color=0A84FF&logo=github&logoColor=white" alt="Latest Release"></a>
+  <a href="https://github.com/yuzl1/FineTune/releases"><img src="https://img.shields.io/github/downloads/yuzl1/FineTune/total?style=for-the-badge&labelColor=1c1c1e&color=3a3a3c" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-3a3a3c?style=for-the-badge&labelColor=1c1c1e" alt="License: GPL v3"></a>
-  <a href="https://ko-fi.com/ronitsingh10"><img src="https://img.shields.io/badge/Tip_on_Ko--fi-FF5E5B?style=for-the-badge&labelColor=1c1c1e&logo=ko-fi&logoColor=white" alt="Tip on
-  Ko-fi"></a>
   <a href="https://www.apple.com/macos/"><img src="https://img.shields.io/badge/macOS-15%2B-3a3a3c?style=for-the-badge&labelColor=1c1c1e&logo=apple&logoColor=white" alt="macOS 15+"></a>
 </p>
 
@@ -30,13 +28,9 @@ Control the volume of every app independently, boost quiet ones up to 4x, route 
 
 ## Install
 
-**Homebrew** (recommended)
+**Manual** — [Download latest release](https://github.com/yuzl1/FineTune/releases/latest)
 
-```bash
-brew install --cask finetune
-```
-
-**Manual** — [Download latest release](https://github.com/ronitsingh10/FineTune/releases/latest)
+> This is the Simplified Chinese fork. GitHub Actions builds are ad-hoc signed and not notarized by Apple. If macOS blocks the first launch, allow it under System Settings → Privacy & Security.
 
 ## Quick Start
 
@@ -102,13 +96,13 @@ That's it. Adjust sliders, route audio, and explore EQ from the menu bar.
 ## Contributing
 
 - **Star this repo** — Help others discover FineTune
-- **Report bugs** — [Open an issue](https://github.com/ronitsingh10/FineTune/issues)
+- **Report bugs** — [Open an issue](https://github.com/yuzl1/FineTune/issues)
 - **Contribute code** — See [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ### Build from Source
 
 ```bash
-git clone https://github.com/ronitsingh10/FineTune.git
+git clone https://github.com/yuzl1/FineTune.git
 cd FineTune
 open FineTune.xcodeproj
 ```
@@ -117,13 +111,6 @@ open FineTune.xcodeproj
 
 - macOS 15.0 (Sequoia) or later
 - Audio capture permission (prompted on first launch)
-
-## Support
-
-FineTune is free and open source, forever. If it made your day a little easier, you can buy me a coffee — but genuinely not expected 🙏
-
-[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/ronitsingh10)
-
 
 ## License
 
