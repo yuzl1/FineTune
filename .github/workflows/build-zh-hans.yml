@@ -31,7 +31,8 @@ jobs:
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
             CODE_SIGN_IDENTITY=- \
-            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGNING_REQUIRED=NO \
+            ENABLE_HARDENED_RUNTIME=NO
 
       - name: Verify and package app
         run: |
@@ -43,9 +44,12 @@ jobs:
           test -f "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
           plutil -lint "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
           plutil -lint "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
-          if ! codesign --verify --deep --strict "$APP"; then
-            codesign --force --deep --sign - \
-              --entitlements FineTune/FineTune.entitlements "$APP"
+          codesign --force --deep --sign - "$APP"
+          codesign --force --sign - \
+            --entitlements FineTune/FineTune.entitlements "$APP"
+          if codesign -dv --verbose=4 "$APP" 2>&1 | grep -q 'adhoc,runtime'; then
+            echo "Ad-hoc build must not enable hardened runtime" >&2
+            exit 1
           fi
           codesign --verify --deep --strict --verbose=2 "$APP"
 
