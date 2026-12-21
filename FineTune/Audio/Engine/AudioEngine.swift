@@ -10,6 +10,7 @@ final class AudioEngine {
     let processMonitor: any AudioProcessMonitoring
     let deviceMonitor: any AudioDeviceProviding
     let bluetoothDeviceMonitor: BluetoothDeviceMonitor
+    private let bluetoothBatteryMonitor: BluetoothBatteryMonitor
     let deviceVolumeMonitor: any DeviceVolumeProviding
     let volumeState: VolumeState
     let settingsManager: SettingsManager
@@ -203,6 +204,7 @@ final class AudioEngine {
         }
         self.processMonitor = processMonitor ?? AudioProcessMonitor()
         self.bluetoothDeviceMonitor = BluetoothDeviceMonitor()
+        self.bluetoothBatteryMonitor = BluetoothBatteryMonitor()
 
         #if !APP_STORE
         let ddc = DDCController(settingsManager: manager)
@@ -256,6 +258,12 @@ final class AudioEngine {
             guard let self, self.settingsManager.appSettings.lockInputDevice else { return }
             self.restoreLockedInputDevice()
         }
+        bluetoothBatteryMonitor.isAlertingEnabled = { [weak self] in
+            self?.settingsManager.appSettings.showLowBatteryAlerts ?? false
+        }
+        bluetoothBatteryMonitor.onLowBattery = { [weak self] alert in
+            self?.showLowBatteryNotification(alert)
+        }
 
         // Wire callbacks — needed for both test and production mode
         wireCallbacks()
@@ -267,6 +275,7 @@ final class AudioEngine {
                 }
                 self.deviceMonitor.start()
                 self.bluetoothDeviceMonitor.start()
+                self.bluetoothBatteryMonitor.start()
 
                 #if !APP_STORE
                 ddc.onProbeCompleted = { [weak self] in
@@ -372,11 +381,13 @@ final class AudioEngine {
         deviceMonitor.onDeviceDisconnected = { [weak self] deviceUID, deviceName in
             self?.handleDeviceDisconnected(deviceUID, name: deviceName)
             self?.bluetoothDeviceMonitor.refresh()
+            self?.bluetoothBatteryMonitor.refreshSoon(delay: .seconds(1))
         }
 
         deviceMonitor.onDeviceConnected = { [weak self] deviceUID, deviceName in
             self?.handleDeviceConnected(deviceUID, name: deviceName)
             self?.bluetoothDeviceMonitor.notifyDeviceAppearedInCoreAudio()
+            self?.bluetoothBatteryMonitor.refreshSoon()
         }
 
         deviceMonitor.onInputDeviceDisconnected = { [weak self] deviceUID, deviceName in
@@ -1270,6 +1281,11 @@ final class AudioEngine {
             isAlive: isAliveCheck
         ) else { return nil }
 
+        applyDefaultOutputDevice(target)
+        return target.uid
+    }
+
+    private func applyDefaultOutputDevice(_ target: AudioDevice) {
         let currentDefault = deviceVolumeMonitor.defaultDeviceUID
         if target.uid != currentDefault {
             if deviceVolumeMonitor.setDefaultDevice(target.id) {
@@ -1280,7 +1296,6 @@ final class AudioEngine {
 
         lastConfirmedDefaultUID = target.uid
         routeFollowsDefaultApps(to: target.uid)
-        return target.uid
     }
 
     /// Ensures system default input matches highest-priority alive connected input device.
@@ -1518,17 +1533,25 @@ final class AudioEngine {
             }
         }
 
-        // Only override the default if the newly connected device IS the highest-priority
-        // device (i.e., a higher-priority device just came back). If a lower-priority device
-        // connects while the user is on a higher-priority device, respect the current default —
-        // the user chose it. We still enter PENDING_AUTOSWITCH to guard against macOS
-        // auto-switching to the new device.
+        // Bluetooth audio switches by default so AirPods behave like stock macOS.
+        // Other devices still follow the user-defined priority list.
         let currentDefault = deviceVolumeMonitor.defaultDeviceUID
-        let isNewDeviceHigherPriority = (deviceUID == Self.resolveHighestPriority(
+        let highestPriorityDevice = Self.resolveHighestPriority(
             priorityOrder: settingsManager.devicePriorityOrder,
             connectedDevices: outputDevices,
             isAlive: isAliveCheck
-        )?.uid)
+        )
+        let isNewDeviceHigherPriority = deviceUID == highestPriorityDevice?.uid
+        let connectedDevice = deviceMonitor.device(for: deviceUID)
+            ?? (highestPriorityDevice?.uid == deviceUID ? highestPriorityDevice : nil)
+        let transport = connectedDevice?.id.readTransportType() ?? .unknown
+        let isDeviceAlive = connectedDevice.map { isAliveCheck($0.id) } ?? false
+        let shouldSwitchToNewDevice = OutputDeviceSwitchPolicy.shouldSwitchToNewlyConnectedDevice(
+            transport: transport,
+            autoSwitchToBluetoothOutput: settingsManager.appSettings.autoSwitchToBluetoothOutput,
+            isHighestPriority: isNewDeviceHigherPriority,
+            isAlive: isDeviceAlive
+        )
 
         // If this device is present but not alive, watch for it to become alive
         if let device = deviceMonitor.device(for: deviceUID),
@@ -1536,9 +1559,13 @@ final class AudioEngine {
             installAliveWatcher(deviceID: device.id, uid: deviceUID, name: deviceName)
         }
 
-        if isNewDeviceHigherPriority, deviceUID != currentDefault {
-            // A higher-priority device reconnected — switch to it
-            reEvaluateOutputDefault()
+        if shouldSwitchToNewDevice, let connectedDevice {
+            if deviceUID != currentDefault {
+                applyDefaultOutputDevice(connectedDevice)
+            } else {
+                lastConfirmedDefaultUID = deviceUID
+                routeFollowsDefaultApps(to: deviceUID)
+            }
         } else if !isNewDeviceHigherPriority, currentDefault == deviceUID {
             // macOS already auto-switched to the lower-priority device — restore
             // what the user was on (not highest priority — they may have chosen a mid-priority device)
@@ -1554,7 +1581,6 @@ final class AudioEngine {
         // Always enter PENDING_AUTOSWITCH for the newly connected device.
         // macOS may auto-switch to it multiple times during BT firmware handshake.
         // Without this grace period, auto-switches would be treated as "genuine user change".
-        let transport = deviceMonitor.device(for: deviceUID)?.id.readTransportType()
         let timeout = (transport == .bluetooth || transport == .bluetoothLE)
             ? btAutoSwitchGracePeriod
             : autoSwitchGracePeriod
@@ -1801,6 +1827,54 @@ final class AudioEngine {
         UNUserNotificationCenter.current().add(request) { [weak self] error in
             if let error {
                 self?.logger.error("Failed to show notification: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func showLowBatteryNotification(_ alert: BluetoothLowBatteryAlert) {
+        guard settingsManager.appSettings.showLowBatteryAlerts else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Bluetooth Headphone Battery Low")
+
+        switch alert.component {
+        case .single:
+            content.body = String(
+                format: String(localized: "%@ battery is at %lld%%. Please charge soon."),
+                alert.deviceName,
+                alert.level
+            )
+        case .left:
+            content.body = String(
+                format: String(localized: "%@ left bud is at %lld%%. Please charge soon."),
+                alert.deviceName,
+                alert.level
+            )
+        case .right:
+            content.body = String(
+                format: String(localized: "%@ right bud is at %lld%%. Please charge soon."),
+                alert.deviceName,
+                alert.level
+            )
+        case .chargingCase:
+            content.body = String(
+                format: String(localized: "%@ charging case is at %lld%%. Please charge soon."),
+                alert.deviceName,
+                alert.level
+            )
+        }
+
+        content.sound = .default
+
+        let request = UNNotificationRequest(
+            identifier: "bluetooth-low-battery-\(alert.deviceAddress)-\(alert.component.rawValue)",
+            content: content,
+            trigger: nil
+        )
+
+        UNUserNotificationCenter.current().add(request) { [weak self] error in
+            if let error {
+                self?.logger.error("Failed to show battery notification: \(error.localizedDescription)")
             }
         }
     }

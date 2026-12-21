@@ -62,6 +62,16 @@ struct GeneralTab: View {
                     .controlSize(.small)
                     .labelsHidden()
             }
+            SettingsRowDivider()
+            SettingsRow(
+                String(localized: "Low Battery Alerts"),
+                description: String(localized: "Show a notification when connected headphones reach 20% or lower")
+            ) {
+                Toggle("", isOn: $settings.appSettings.showLowBatteryAlerts)
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .labelsHidden()
+            }
         }
     }
 

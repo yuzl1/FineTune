@@ -40,7 +40,7 @@ Control the volume of every app independently, boost quiet ones up to 4x, route 
 
 That's it. Adjust sliders, route audio, and explore EQ from the menu bar.
 
-> **Tip:** Want FineTune to auto-switch to a specific device when you connect it? Open edit mode (pencil icon) and drag it above the built-in speakers. This is a one-time setup. Your preferred order is saved permanently.
+> **Tip:** Newly connected Bluetooth headphones automatically become the output. To control other devices, open edit mode (pencil icon) and drag them above the built-in speakers. You can disable Bluetooth auto-switch under Settings → Audio → Devices.
 
 ## Features
 
@@ -77,6 +77,7 @@ That's it. Adjust sliders, route audio, and explore EQ from the menu bar.
 - **Device inspector** — Tap the info button on any device row for sample rate (with picker), transport, UID copy, hog-mode banner, and the software-volume override
 - **Hide devices** — Eye toggle in edit mode hides output and input devices you don't want in the list, mirroring the app-hide flow
 - **Bluetooth device management** — Connect paired devices directly from the menu bar
+- **Low-battery alerts** — Get notified when connected Bluetooth headphone batteries drop to 20% or lower
 - **Monitor speaker control** — Adjust volume on external displays via DDC
 - **Media keys & Volume HUD** — Opt-in F10–F12 control for the default output device, with a Tahoe-style or Classic-style on-screen HUD. The write goes through FineTune's volume pipeline, so keys keep working on USB interfaces and HDMI outputs where macOS's own keys are greyed out because the hardware slider is broken.
 - **Dynamic menu bar icon** — Pick from four styles in Settings (Default, Speaker, Waveform, Equalizer). The **Speaker** style tracks volume live (zero / low / mid / high glyphs) and switches to a slashed speaker when muted. All styles briefly flash the new output's SF Symbol on device switch. Changing style applies instantly, no relaunch required.

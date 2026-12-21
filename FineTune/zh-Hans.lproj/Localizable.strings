@@ -15,6 +15,10 @@
 "%lld results" = "%lld 个结果";
 "\"%@\" disconnected. %lld app(s) switched to %@" = "“%@”已断开，%lld 个应用已切换到 %@";
 "\"%@\" is back. %lld app(s) switched back." = "“%@”已恢复连接，%lld 个应用已切回。";
+"%@ battery is at %lld%%. Please charge soon." = "%@ 电量仅剩 %lld%%，请及时充电。";
+"%@ charging case is at %lld%%. Please charge soon." = "%@ 充电盒电量仅剩 %lld%%，请及时充电。";
+"%@ left bud is at %lld%%. Please charge soon." = "%@ 左耳电量仅剩 %lld%%，请及时充电。";
+"%@ right bud is at %lld%%. Please charge soon." = "%@ 右耳电量仅剩 %lld%%，请及时充电。";
 
 "About" = "关于";
 "Access granted — volume keys now control FineTune." = "已获得权限 — 音量键现在可控制 FineTune。";
@@ -33,11 +37,13 @@
 "Auto-detected volume control: %@" = "自动检测到的音量控制方式：%@";
 "Auto: %@" = "自动：%@";
 "AutoEQ correction" = "AutoEQ 校正";
+"Auto-switch to Bluetooth Audio" = "连接蓝牙耳机时自动切换";
 "Automatic updates" = "自动更新";
 
 "Bass Boost" = "低音增强";
 "Bass Cut" = "低音减弱";
 "Bluetooth" = "蓝牙";
+"Bluetooth Headphone Battery Low" = "蓝牙耳机电量低";
 "Bluetooth LE" = "蓝牙 LE";
 "Boost low frequencies at low volume" = "低音量时增强低频";
 "Built-in" = "内建";
@@ -164,6 +170,7 @@
 "Lock Input Device" = "锁定输入设备";
 "Loudness" = "响度";
 "Loudness Compensation" = "响度补偿";
+"Low Battery Alerts" = "耳机电量低提醒";
 "Lower volume for the app playing audio" = "降低正在播放音频的应用音量";
 
 "Match macOS, or lock to Light or Dark" = "跟随 macOS，或固定为浅色或深色";
@@ -255,6 +262,7 @@
 "Settings" = "设置";
 "Shortcuts" = "快捷键";
 "Show in main view" = "在主视图中显示";
+"Show a notification when connected headphones reach 20% or lower" = "已连接的蓝牙耳机电量降至 20% 或以下时发送通知";
 "Show notification when an audio device disconnects" = "音频设备断开连接时显示通知";
 "Show or hide the menu bar popup" = "显示或隐藏菜单栏弹出面板";
 "Showing %lld of %lld results" = "显示 %lld / %lld 个结果";
@@ -275,6 +283,7 @@
 "System" = "跟随系统";
 "System Audio" = "系统音频";
 "System Sounds" = "系统声音";
+"Switch output to newly connected Bluetooth headphones" = "连接新的蓝牙音频设备时自动切换输出";
 
 "Tahoe" = "Tahoe";
 "The system disabled FineTune's event tap — usually after a sleep/wake cycle or a main-thread stall. Retry to reinstall it." = "系统已停用 FineTune 的事件监听 — 通常发生在睡眠唤醒或主线程卡顿之后。请重试以重新安装。";

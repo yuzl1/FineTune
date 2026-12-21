@@ -45,9 +45,9 @@ Auto-detection gets it right for most devices, but some USB DACs and HDMI/Displa
 
 ## Audio device not switching automatically
 
-FineTune uses a **device priority list** to decide which output device to use. When a device connects, FineTune only switches to it if it's ranked higher than the current device. When a device disconnects, FineTune falls back to the next highest-priority device that's still connected.
+FineTune uses a **device priority list** to decide which output device to use. Newly connected Bluetooth headphones (including AirPods) automatically become the output by default, matching macOS behavior. You can turn this off under **Settings → Audio → Devices → Auto-switch to Bluetooth Audio**; after that, FineTune only switches when a new device is ranked higher than the current device. When a device disconnects, FineTune falls back to the next highest-priority device that's still connected.
 
-By default, devices are added to the bottom of the list in the order they're first seen. Since your Mac's built-in speakers are always connected, they end up at the top (highest priority), so FineTune won't auto-switch to headphones, external speakers, or other devices when they connect.
+By default, devices are added to the bottom of the list in the order they're first seen. Since your Mac's built-in speakers are always connected, they end up at the top (highest priority). With Bluetooth auto-switch disabled, FineTune won't switch to headphones, external speakers, or other devices on connect unless you drag them above the speakers.
 
 **This is a one-time setup.** Once you set your preferred order, it's saved permanently and works across app restarts.
 
@@ -62,6 +62,12 @@ The device at position 1 has the highest priority. FineTune will always prefer t
 Input and output devices have **separate priority lists** — switch between them using the tabs in edit mode.
 
 > **Note:** For AirPods, taking them out of your ears and putting them back in (without the case) is handled by macOS Automatic Ear Detection. FineTune doesn't interfere with that.
+
+## No low-battery notification
+
+FineTune checks connected Bluetooth audio devices every minute and shows a notification when an earbud or charging case drops to 20% or lower. It polls macOS `system_profiler`, so the device must report battery levels to macOS.
+
+Make sure notifications are allowed in **System Settings → Notifications → FineTune**, and that **Settings → General → Low Battery Alerts** is enabled.
 
 ## Input devices not showing
 

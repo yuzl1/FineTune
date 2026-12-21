@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.banner])
+        completionHandler([.banner, .sound])
     }
 
     /// LSUIElement agent — closing the Settings window must not terminate the app.
@@ -235,8 +235,7 @@ struct FineTuneApp: App {
         // Set delegate before requesting authorization so willPresent is called
         UNUserNotificationCenter.current().delegate = _appDelegate.wrappedValue
 
-        // Request notification authorization (for device disconnect alerts)
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { granted, error in
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
             if let error {
                 logger.error("Notification authorization error: \(error.localizedDescription)")
             }

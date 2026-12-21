@@ -35,6 +35,10 @@ nonisolated struct AppSettings: Codable, Equatable {
 
     // Notifications
     var showDeviceDisconnectAlerts: Bool = true
+    var showLowBatteryAlerts: Bool = true
+
+    // Output switching
+    var autoSwitchToBluetoothOutput: Bool = true
 
     // Audio Processing
     var loudnessCompensationEnabled: Bool = false  // ISO 226:2023 equal-loudness contour compensation
@@ -70,6 +74,8 @@ nonisolated struct AppSettings: Codable, Equatable {
         defaultNewAppVolume = try c.decodeIfPresent(Float.self, forKey: .defaultNewAppVolume) ?? 1.0
         lockInputDevice = try c.decodeIfPresent(Bool.self, forKey: .lockInputDevice) ?? true
         showDeviceDisconnectAlerts = try c.decodeIfPresent(Bool.self, forKey: .showDeviceDisconnectAlerts) ?? true
+        showLowBatteryAlerts = try c.decodeIfPresent(Bool.self, forKey: .showLowBatteryAlerts) ?? true
+        autoSwitchToBluetoothOutput = try c.decodeIfPresent(Bool.self, forKey: .autoSwitchToBluetoothOutput) ?? true
         loudnessCompensationEnabled = try c.decodeIfPresent(Bool.self, forKey: .loudnessCompensationEnabled) ?? false
         loudnessEqualizationEnabled = try c.decodeIfPresent(Bool.self, forKey: .loudnessEqualizationEnabled) ?? false
         hudStyle = try c.decodeIfPresent(HUDStyle.self, forKey: .hudStyle) ?? .tahoe

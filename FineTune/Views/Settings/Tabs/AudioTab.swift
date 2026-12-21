@@ -90,6 +90,16 @@ struct AudioTab: View {
             }
             SettingsRowDivider()
             SettingsRow(
+                String(localized: "Auto-switch to Bluetooth Audio"),
+                description: String(localized: "Switch output to newly connected Bluetooth headphones")
+            ) {
+                Toggle("", isOn: $settings.appSettings.autoSwitchToBluetoothOutput)
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .labelsHidden()
+            }
+            SettingsRowDivider()
+            SettingsRow(
                 String(localized: "System Sounds"),
                 description: String(localized: "Where alerts and effects play")
             ) {
