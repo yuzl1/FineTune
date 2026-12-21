@@ -54,6 +54,7 @@ private struct IconOption: View {
             }
         }
         .buttonStyle(.plain)
+        .help(style.displayName)
         .accessibilityLabel(style.displayName)
     }
 }

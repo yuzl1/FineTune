@@ -80,7 +80,7 @@ That's it. Adjust sliders, route audio, and explore EQ from the menu bar.
 - **Low-battery alerts** — Get notified when connected Bluetooth headphone batteries drop to 20% or lower
 - **Monitor speaker control** — Adjust volume on external displays via DDC
 - **Media keys & Volume HUD** — Opt-in F10–F12 control for the default output device, with a Tahoe-style or Classic-style on-screen HUD. The write goes through FineTune's volume pipeline, so keys keep working on USB interfaces and HDMI outputs where macOS's own keys are greyed out because the hardware slider is broken.
-- **Dynamic menu bar icon** — Pick from four styles in Settings (Default, Speaker, Waveform, Equalizer). The **Speaker** style tracks volume live (zero / low / mid / high glyphs) and switches to a slashed speaker when muted. All styles briefly flash the new output's SF Symbol on device switch. Changing style applies instantly, no relaunch required.
+- **Dynamic menu bar icon** — Pick from five styles in Settings (Default, Speaker, Device, Waveform, Equalizer). The **Speaker** style tracks volume live (zero / low / mid / high glyphs) and switches to a slashed speaker when muted. The **Device** style follows the current output automatically: built-in Mac speakers show a Mac icon, AirPods show their AirPods glyph, and other Bluetooth, USB, or built-in-jack headphones show a headphone icon. All styles briefly flash the new output's SF Symbol on device switch. Changing style applies instantly, no relaunch required.
 - **Menu bar app** — Lightweight, always accessible
 - **URL schemes** — Automate volume, mute, device routing, and more from scripts
 

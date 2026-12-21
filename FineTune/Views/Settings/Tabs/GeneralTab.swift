@@ -81,7 +81,7 @@ struct GeneralTab: View {
         SettingsSection(String(localized: "Menu Bar")) {
             SettingsRow(
                 String(localized: "Icon Style"),
-                description: String(localized: "How FineTune appears in your menu bar")
+                description: String(localized: "How FineTune appears in your menu bar. Device follows the current output and switches between Mac and headphone icons.")
             ) {
                 IconStyleSegmentedControl(selection: $settings.appSettings.menuBarIconStyle)
             }

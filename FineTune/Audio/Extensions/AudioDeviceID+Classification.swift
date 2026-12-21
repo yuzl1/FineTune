@@ -133,12 +133,25 @@ extension AudioDeviceID {
     func suggestedIconSymbol() -> String {
         let name = (try? readDeviceName()) ?? ""
         let transport = readTransportType()
-        return Self.iconSymbol(forName: name, transport: transport)
+        let builtInHeadphones = transport == .builtIn && builtInHasHeadphonesActive()
+        return Self.iconSymbol(
+            forName: name,
+            transport: transport,
+            builtInHeadphonesActive: builtInHeadphones
+        )
     }
 
     /// Pure name + transport → SF Symbol mapping, extracted from `suggestedIconSymbol()`
     /// so the user-visible device-name cascade is unit-testable without a live device.
-    static func iconSymbol(forName name: String, transport: TransportType) -> String {
+    static func iconSymbol(
+        forName name: String,
+        transport: TransportType,
+        builtInHeadphonesActive: Bool = false
+    ) -> String {
+        // The built-in output is named after the Mac even when headphones are
+        // plugged into its analog jack, so let the active data source win.
+        if builtInHeadphonesActive && transport == .builtIn { return "headphones" }
+
         // AirPods variants
         if name.contains("AirPods Pro") { return "airpodspro" }
         if name.contains("AirPods Max") { return "airpodsmax" }

@@ -45,4 +45,30 @@ struct AudioDeviceIconSymbolTests {
     func unknownNameUsesTransport(transport: TransportType, expected: String) {
         #expect(AudioDeviceID.iconSymbol(forName: "Generic USB Audio", transport: transport) == expected)
     }
+
+    @Test("Built-in Mac speakers show a Mac icon, switching to headphones when the jack is active")
+    func builtInHeadphonesWinOverMacName() {
+        #expect(
+            AudioDeviceID.iconSymbol(forName: "MacBook Pro Speakers", transport: .builtIn)
+                == "macbook"
+        )
+        #expect(
+            AudioDeviceID.iconSymbol(
+                forName: "MacBook Pro Speakers",
+                transport: .builtIn,
+                builtInHeadphonesActive: true
+            ) == "headphones"
+        )
+    }
+
+    @Test("Headphone data source flag does not override non-built-in devices")
+    func builtInHeadphonesFlagIsScopedToBuiltIn() {
+        #expect(
+            AudioDeviceID.iconSymbol(
+                forName: "AirPods Pro",
+                transport: .bluetooth,
+                builtInHeadphonesActive: true
+            ) == "airpodspro"
+        )
+    }
 }

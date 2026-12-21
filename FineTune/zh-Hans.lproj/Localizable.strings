@@ -92,7 +92,7 @@
 "Default Volume" = "默认音量";
 "Delete preset" = "删除预设";
 "Delete preset %@" = "删除预设 %@";
-"Device" = "设备";
+"Device" = "跟随设备";
 "Device Disconnect Alerts" = "设备断开提醒";
 "Device ID" = "设备 ID";
 "Device ID copied" = "已复制设备 ID";
@@ -138,7 +138,7 @@
 "Hide from main view" = "在主视图中隐藏";
 "Hip-Hop" = "嘻哈";
 "Hotkeys" = "快捷键";
-"How FineTune appears in your menu bar" = "FineTune 在菜单栏中的显示方式";
+"How FineTune appears in your menu bar. Device follows the current output and switches between Mac and headphone icons." = "FineTune 在菜单栏中的显示方式；选择「跟随设备」后，图标会随当前输出在 Mac 与耳机之间自动切换";
 "How much each keypress changes the volume. Applies to media keys, configured hotkeys, and arrow-key nav in the popup." = "每次按键调整音量的幅度。适用于媒体键、已配置的快捷键以及弹出面板中的方向键导航。";
 "How the volume indicator appears" = "音量指示器的显示方式";
 "HUD Style" = "HUD 样式";
