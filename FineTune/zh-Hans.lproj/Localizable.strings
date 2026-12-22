@@ -39,6 +39,7 @@
 "AutoEQ correction" = "AutoEQ 校正";
 "Auto-switch to Bluetooth Audio" = "连接蓝牙耳机时自动切换";
 "Automatic updates" = "自动更新";
+"Automatically download and install updates" = "自动下载并安装更新";
 
 "Bass Boost" = "低音增强";
 "Bass Cut" = "低音减弱";
@@ -100,6 +101,7 @@
 "Device not ready within timeout" = "等待设备就绪超时";
 "Devices" = "设备";
 "Done reordering" = "完成排序";
+"Download and install new versions in the background." = "在后台下载新版本并在就绪时安装。";
 "Drag or type a number to set priority" = "拖动或输入数字以设置优先级";
 
 "Edit priority position" = "编辑优先级位置";

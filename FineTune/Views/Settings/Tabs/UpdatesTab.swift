@@ -26,6 +26,13 @@ struct UpdatesTab: View {
         )
     }
 
+    private var automaticallyDownloadsBinding: Binding<Bool> {
+        Binding(
+            get: { updateManager.automaticallyDownloadsUpdates },
+            set: { updateManager.automaticallyDownloadsUpdates = $0 }
+        )
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -38,6 +45,17 @@ struct UpdatesTab: View {
                             .toggleStyle(.switch)
                             .controlSize(.small)
                             .labelsHidden()
+                    }
+                    SettingsRowDivider()
+                    SettingsRow(
+                        String(localized: "Automatically download and install updates"),
+                        description: String(localized: "Download and install new versions in the background.")
+                    ) {
+                        Toggle("", isOn: automaticallyDownloadsBinding)
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                            .labelsHidden()
+                            .disabled(!updateManager.automaticallyChecksForUpdates)
                     }
                     SettingsRowDivider()
                     SettingsRow(

@@ -36,13 +36,19 @@ final class UpdateManager: NSObject, ObservableObject {
     /// Whether automatic update checks are enabled
     var automaticallyChecksForUpdates: Bool {
         get { updaterController.updater.automaticallyChecksForUpdates }
-        set { updaterController.updater.automaticallyChecksForUpdates = newValue }
+        set {
+            objectWillChange.send()
+            updaterController.updater.automaticallyChecksForUpdates = newValue
+        }
     }
 
     /// Whether to automatically download updates
     var automaticallyDownloadsUpdates: Bool {
         get { updaterController.updater.automaticallyDownloadsUpdates }
-        set { updaterController.updater.automaticallyDownloadsUpdates = newValue }
+        set {
+            objectWillChange.send()
+            updaterController.updater.automaticallyDownloadsUpdates = newValue
+        }
     }
 
     /// Last update check date

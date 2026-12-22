@@ -33,7 +33,7 @@
 
 **手动安装** —— [下载最新版本](https://github.com/yuzl1/FineTune/releases/latest)
 
-> 这是简体中文分支。GitHub Actions 构建产物为 ad-hoc 签名，未经过 Apple 公证。如首次启动被 macOS 拦截，请在「系统设置 → 隐私与安全性」中允许打开。
+> 这是简体中文分支。GitHub Actions 构建产物为 ad-hoc 签名，未经过 Apple 公证。如首次启动被 macOS 拦截，请在「系统设置 → 隐私与安全性」中允许打开。首次安装需手动下载；之后的版本可在应用「设置 → 更新」中检查，或启用自动检查与自动下载更新。
 
 ## 快速上手
 

@@ -30,7 +30,7 @@ Control the volume of every app independently, boost quiet ones up to 4x, route 
 
 **Manual** — [Download latest release](https://github.com/yuzl1/FineTune/releases/latest)
 
-> This is the Simplified Chinese fork. GitHub Actions builds are ad-hoc signed and not notarized by Apple. If macOS blocks the first launch, allow it under System Settings → Privacy & Security.
+> This is the Simplified Chinese fork. GitHub Actions builds are ad-hoc signed and not notarized by Apple. If macOS blocks the first launch, allow it under System Settings → Privacy & Security. Install the first build manually; subsequent versions can be checked or downloaded automatically under Settings → Updates.
 
 ## Quick Start
 

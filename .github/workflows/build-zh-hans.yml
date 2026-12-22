@@ -1,27 +1,90 @@
-name: Build Chinese macOS App
+name: Build and Release Chinese macOS App
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Marketing version (optional; defaults to the Xcode project setting)"
+        required: false
+        type: string
+      build_number:
+        description: "Build number (optional; defaults to the Xcode project setting)"
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*-zh.*"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: zh-hans-release
+  cancel-in-progress: false
 
 jobs:
-  build:
+  release:
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 30
+
+    env:
+      EXPECTED_SPARKLE_PUBLIC_KEY: "IsgcpMt8td8dAaYPPE2VlE9NROSsE9Bczz6foJW0p+A="
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
 
-      - name: Build release app
+      - name: Resolve release metadata
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
+          set -euo pipefail
+
+          PROJECT_VERSION=$(awk -F' = ' '/MARKETING_VERSION = / {gsub(/;/,"",$2); print $2; exit}' FineTune.xcodeproj/project.pbxproj)
+          PROJECT_BUILD_NUMBER=$(awk -F' = ' '/CURRENT_PROJECT_VERSION = / {gsub(/;/,"",$2); print $2; exit}' FineTune.xcodeproj/project.pbxproj)
+          VERSION="${INPUT_VERSION:-$PROJECT_VERSION}"
+          BUILD_NUMBER="${INPUT_BUILD_NUMBER:-$PROJECT_BUILD_NUMBER}"
+
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            if [[ "${GITHUB_REF_NAME}" =~ ^v(.+)-zh\.([0-9]+)$ ]]; then
+              VERSION="${BASH_REMATCH[1]}"
+              BUILD_NUMBER="${BASH_REMATCH[2]}"
+            else
+              echo "Unsupported release tag: ${GITHUB_REF_NAME}" >&2
+              exit 1
+            fi
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then
+            echo "Invalid marketing version: $VERSION" >&2
+            exit 1
+          fi
+          if [[ ! "$BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "Invalid build number: $BUILD_NUMBER" >&2
+            exit 1
+          fi
+
+          TAG="v${VERSION}-zh.${BUILD_NUMBER}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Release ${TAG} (${VERSION}, build ${BUILD_NUMBER})"
+
+      - name: Build release app
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+        run: |
+          set -euo pipefail
           xcodebuild build \
             -project FineTune.xcodeproj \
             -scheme FineTune \
@@ -30,12 +93,18 @@ jobs:
             -derivedDataPath build/DerivedData \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGNING_REQUIRED=NO \
             ENABLE_HARDENED_RUNTIME=NO
 
       - name: Verify and package app
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
         run: |
+          set -euo pipefail
           APP="build/DerivedData/Build/Products/Release/FineTune.app"
 
           test -d "$APP"
@@ -44,6 +113,22 @@ jobs:
           test -f "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
           plutil -lint "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
           plutil -lint "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
+
+          INFO_PLIST="$APP/Contents/Info.plist"
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO_PLIST")
+          APP_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$INFO_PLIST")
+          APP_FEED=$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$INFO_PLIST")
+          APP_PUBLIC_KEY=$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$INFO_PLIST")
+          APP_AUTO_CHECK=$(/usr/libexec/PlistBuddy -c 'Print :SUEnableAutomaticChecks' "$INFO_PLIST")
+          APP_AUTO_DOWNLOAD=$(/usr/libexec/PlistBuddy -c 'Print :SUAutomaticallyUpdate' "$INFO_PLIST")
+
+          test "$APP_VERSION" = "$VERSION"
+          test "$APP_BUILD" = "$BUILD_NUMBER"
+          test "$APP_FEED" = "https://raw.githubusercontent.com/yuzl1/FineTune/main/appcast.xml"
+          test "$APP_PUBLIC_KEY" = "$EXPECTED_SPARKLE_PUBLIC_KEY"
+          test "$APP_AUTO_CHECK" = "true"
+          test "$APP_AUTO_DOWNLOAD" = "true"
+
           codesign --force --deep --sign - "$APP"
           codesign --force --sign - \
             --entitlements FineTune/FineTune.entitlements "$APP"
@@ -56,9 +141,155 @@ jobs:
           ditto -c -k --keepParent "$APP" build/FineTune-zh-Hans-macOS.zip
           ls -lh build/FineTune-zh-Hans-macOS.zip
 
-      - name: Upload app
+      - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: FineTune-zh-Hans-macOS
           path: build/FineTune-zh-Hans-macOS.zip
           retention-days: 14
+
+      - name: Install Sparkle signing tools
+        run: |
+          set -euo pipefail
+          SPARKLE_VERSION="2.8.1"
+          curl --fail --location --retry 3 \
+            -o "$RUNNER_TEMP/Sparkle-${SPARKLE_VERSION}.tar.xz" \
+            "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz"
+          mkdir -p "$RUNNER_TEMP/sparkle"
+          tar -xf "$RUNNER_TEMP/Sparkle-${SPARKLE_VERSION}.tar.xz" -C "$RUNNER_TEMP/sparkle"
+          test -x "$RUNNER_TEMP/sparkle/bin/generate_appcast"
+          test -x "$RUNNER_TEMP/sparkle/bin/sign_update"
+
+      - name: Sign update and generate appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$SPARKLE_PRIVATE_KEY" ]]; then
+            echo "Missing SPARKLE_PRIVATE_KEY repository secret" >&2
+            exit 1
+          fi
+
+          KEY_FILE="$RUNNER_TEMP/sparkle_private_key"
+          printf '%s' "$SPARKLE_PRIVATE_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          trap 'rm -f "$KEY_FILE"' EXIT
+
+          git fetch origin main
+          git show origin/main:appcast.xml > "$RUNNER_TEMP/existing-appcast.xml"
+          cp "$RUNNER_TEMP/existing-appcast.xml" appcast.xml
+
+          rm -rf build/SparkleFeed
+          mkdir -p build/SparkleFeed
+          cp build/FineTune-zh-Hans-macOS.zip build/SparkleFeed/
+
+          "$RUNNER_TEMP/sparkle/bin/generate_appcast" \
+            --ed-key-file "$KEY_FILE" \
+            --download-url-prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/" \
+            --link "https://github.com/${GITHUB_REPOSITORY}" \
+            -o appcast.xml \
+            build/SparkleFeed/
+
+          SIGNATURE=$(BUILD_NUMBER="$BUILD_NUMBER" VERSION="$VERSION" RELEASE_TAG="$RELEASE_TAG" python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          sparkle = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+          root = ET.parse("appcast.xml").getroot()
+          items = root.findall("./channel/item")
+          matches = [
+              item for item in items
+              if item.findtext(f"{sparkle}version") == os.environ["BUILD_NUMBER"]
+          ]
+          if len(matches) != 1:
+              raise SystemExit(
+                  f"Expected one appcast item for build {os.environ['BUILD_NUMBER']}, found {len(matches)}"
+              )
+
+          item = matches[0]
+          if item.findtext(f"{sparkle}shortVersionString") != os.environ["VERSION"]:
+              raise SystemExit("appcast short version does not match release version")
+
+          enclosure = item.find("enclosure")
+          if enclosure is None:
+              raise SystemExit("appcast item has no enclosure")
+
+          expected_url = (
+              f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/"
+              f"{os.environ['RELEASE_TAG']}/FineTune-zh-Hans-macOS.zip"
+          )
+          if enclosure.attrib.get("url") != expected_url:
+              raise SystemExit(f"Unexpected download URL: {enclosure.attrib.get('url')}")
+
+          zip_size = os.path.getsize("build/FineTune-zh-Hans-macOS.zip")
+          if int(enclosure.attrib.get("length", "0")) != zip_size:
+              raise SystemExit("appcast enclosure length does not match archive size")
+
+          signature = enclosure.attrib.get(f"{sparkle}edSignature", "")
+          if not signature:
+              raise SystemExit("appcast item is missing its EdDSA signature")
+
+          print(signature)
+          PY
+          )
+
+          test -n "$SIGNATURE"
+          "$RUNNER_TEMP/sparkle/bin/sign_update" \
+            --verify \
+            --ed-key-file "$KEY_FILE" \
+            build/FineTune-zh-Hans-macOS.zip \
+            "$SIGNATURE"
+          xmllint --noout appcast.xml
+          cp appcast.xml "$RUNNER_TEMP/generated-appcast.xml"
+          echo "Generated signed appcast for ${RELEASE_TAG}"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+        run: |
+          set -euo pipefail
+
+          ZIP_PATH="build/FineTune-zh-Hans-macOS.zip"
+          TITLE="FineTune ${VERSION} 简体中文版 (${BUILD_NUMBER})"
+
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$ZIP_PATH" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$RELEASE_TAG" --title "$TITLE" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$RELEASE_TAG" "$ZIP_PATH" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --generate-notes
+          fi
+
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,tagName
+
+      - name: Commit updated appcast
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          git fetch origin main
+          git show origin/main:appcast.xml > "$RUNNER_TEMP/current-appcast.xml"
+          if cmp -s "$RUNNER_TEMP/current-appcast.xml" "$RUNNER_TEMP/generated-appcast.xml"; then
+            echo "appcast.xml is already up to date"
+            exit 0
+          fi
+
+          git checkout -- appcast.xml
+          git checkout -B release-appcast origin/main
+          cp "$RUNNER_TEMP/generated-appcast.xml" appcast.xml
+          git add appcast.xml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update appcast for ${RELEASE_TAG} [skip ci]"
+          git push origin HEAD:main
