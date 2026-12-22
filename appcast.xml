@@ -21,5 +21,14 @@
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
     </item>
     -->
+        <item>
+            <title>1.9.2</title>
+            <pubDate>Tue, 22 Dec 2026 02:40:31 +0000</pubDate>
+            <link>https://github.com/yuzl1/FineTune</link>
+            <sparkle:version>41</sparkle:version>
+            <sparkle:shortVersionString>1.9.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.4</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/yuzl1/FineTune/releases/download/v1.9.2-zh.41/FineTune-zh-Hans-macOS.zip" length="4966978" type="application/octet-stream" sparkle:edSignature="UZu8pZxFjtQUKNAMRJwhUFEXNh5m1YuvaOwidp+xvddGY9Pp4COkbsR3SxWCAzCR9zinNKKQfNtdlq2YTvDLDg=="/>
+        </item>
     </channel>
 </rss>
